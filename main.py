@@ -12,7 +12,25 @@ def box(x0, y0, x1, y1): return [sc(x0), sc(y0), sc(x1), sc(y1)]
 def ell(x0, y0, x1, y1, **k): d.ellipse(box(x0, y0, x1, y1), **k)
 def line(pts, **k): d.line([(sc(x), sc(y)) for x, y in pts], **k)
 def poly(pts, **k): d.polygon([(sc(x), sc(y)) for x, y in pts], **k)
-def rrect(x0, y0, x1, y1, r, **k): d.rounded_rectangle(box(x0, y0, x1, y1), radius=sc(r), **k)
+def rrect(x0, y0, x1, y1, r, fill=None, **k):
+    # rounded rect from plain rectangles+ellipses (old Pillow has no rounded_rectangle)
+    r = max(0, min(r, (x1 - x0) / 2, (y1 - y0) / 2))
+    d.rectangle(box(x0 + r, y0, x1 - r, y1), fill=fill)
+    d.rectangle(box(x0, y0 + r, x1, y1 - r), fill=fill)
+    for cx, cy in [(x0 + r, y0 + r), (x1 - r, y0 + r), (x0 + r, y1 - r), (x1 - r, y1 - r)]:
+        ell(cx - r, cy - r, cx + r, cy + r, fill=fill)
+def arc(x0, y0, x1, y1, start, end, fill=None, width=1):
+    # arc as polyline (old Pillow arc() has no width argument)
+    cx, cy, rx, ry = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2
+    sweep = (end - start) % 360 or 360
+    pts = [(cx + rx * math.cos(math.radians(start + sweep * i / 48)),
+            cy + ry * math.sin(math.radians(start + sweep * i / 48))) for i in range(49)]
+    line(pts, fill=fill, width=width)
+def ring(x0, y0, x1, y1, outline, width):
+    # ellipse outline without width argument: outer disc + inner disc punched by caller bg is unknown,
+    # so stroke with concentric arc polylines instead
+    for i in range(max(1, int(width))):
+        arc(x0 + i, y0 + i, x1 - i, y1 - i, 0, 360, fill=outline, width=2)
 
 # sky gradient
 for y in range(0, 1024, 4):
@@ -47,7 +65,7 @@ for cx, cy, r in [(104, 462, 24), (132, 424, 32), (104, 380, 42)]:
 # ---------- sleigh waiting (right) ----------
 # runners
 line([(690, 812), (980, 812)], fill=(212, 160, 52), width=sc(13))
-d.arc(box(936, 758, 1012, 834), start=300, end=95, fill=(212, 160, 52), width=sc(13))
+arc(936, 758, 1012, 834, 300, 95, fill=(212, 160, 52), width=sc(13))
 line([(724, 812), (748, 748)], fill=(180, 128, 40), width=sc(11))
 line([(918, 812), (896, 748)], fill=(180, 128, 40), width=sc(11))
 # body
@@ -94,7 +112,7 @@ ell(626, 760, 678, 804, fill=(52, 38, 34))
 # tail
 ell(596, 676, 652, 736, fill=cream)
 # harness HALF on: chest strap + loose dangling strap with bells
-d.arc(box(318, 622, 500, 862), start=105, end=300, fill=(178, 34, 44), width=sc(26))
+arc(318, 622, 500, 862, 105, 300, fill=(178, 34, 44), width=sc(26))
 line([(392, 828), (420, 902), (478, 928)], fill=(178, 34, 44), width=sc(22))
 for x, y in [(402, 866), (444, 908), (486, 926)]:
     ell(x - 17, y - 17, x + 17, y + 17, fill=(245, 196, 80))
@@ -106,10 +124,10 @@ ell(206, 700, 330, 800, fill=cream)          # muzzle area
 ell(196, 716, 268, 782, fill=(226, 64, 64))  # big red nose
 ell(212, 726, 240, 752, fill=(255, 150, 140))
 # closed happy eye (curved) + eyebrow
-d.arc(box(292, 676, 356, 724), start=15, end=165, fill=(40, 26, 20), width=sc(10))
-d.arc(box(296, 652, 352, 690), start=200, end=330, fill=dark, width=sc(9))
+arc(292, 676, 356, 724, 15, 165, fill=(40, 26, 20), width=sc(10))
+arc(296, 652, 352, 690, 200, 330, fill=dark, width=sc(9))
 # smiling mouth + tongue lolling
-d.arc(box(238, 742, 318, 800), start=20, end=130, fill=(40, 26, 20), width=sc(8))
+arc(238, 742, 318, 800, 20, 130, fill=(40, 26, 20), width=sc(8))
 ell(262, 776, 306, 824, fill=(240, 120, 140))
 line([(284, 784), (284, 816)], fill=(208, 88, 112), width=sc(6))
 # rosy cheek
@@ -147,17 +165,17 @@ zed(452, 560, 20, 200); zed(510, 496, 30, 230); zed(584, 412, 44, 255)
 
 # alarm clock ringing, ignored (front left)
 ell(96, 836, 210, 950, fill=(250, 248, 240))
-d.ellipse(box(96, 836, 210, 950), outline=(52, 96, 180), width=sc(14))
+ring(96, 836, 210, 950, (52, 96, 180), sc(14))
 line([(153, 893), (153, 856)], fill=(40, 40, 52), width=sc(9))
 line([(153, 893), (184, 908)], fill=(40, 40, 52), width=sc(9))
 ell(144, 884, 162, 902, fill=(226, 64, 64))
 ell(92, 812, 140, 852, fill=(245, 196, 80)); ell(168, 812, 216, 852, fill=(245, 196, 80))
 for r in (30, 48):
-    d.arc(box(153 - r - 34, 893 - r, 153 - 34 + r, 893 + r), start=120, end=240, fill=(120, 180, 250), width=sc(7))
-    d.arc(box(153 + 34 - r, 893 - r, 153 + 34 + r, 893 + r), start=300, end=60, fill=(120, 180, 250), width=sc(7))
+    arc(153 - r - 34, 893 - r, 153 - 34 + r, 893 + r, 120, 240, fill=(120, 180, 250), width=sc(7))
+    arc(153 + 34 - r, 893 - r, 153 + 34 + r, 893 + r, 300, 60, fill=(120, 180, 250), width=sc(7))
 # spilled cocoa mug
 rrect(640, 884, 706, 940, 12, fill=(52, 96, 180))
-d.arc(box(694, 892, 744, 934), start=270, end=90, fill=(52, 96, 180), width=sc(11))
+arc(694, 892, 744, 934, 270, 90, fill=(52, 96, 180), width=sc(11))
 ell(600, 936, 730, 966, fill=(110, 66, 36, 200))
 
 # ---------- Santa waiting, hands on hips, tapping foot ----------
@@ -168,7 +186,7 @@ line([(sx + 30, sy + 196), (sx + 66, sy + 262)], fill=(178, 34, 44), width=sc(42
 rrect(sx - 66, sy + 280, sx - 2, sy + 314, 12, fill=(40, 34, 36))
 rrect(sx + 48, sy + 252, sx + 116, sy + 284, 12, fill=(40, 34, 36))
 for r in (22, 38):
-    d.arc(box(sx + 66 - r, sy + 318 - r, sx + 66 + r, sy + 318 + r), start=200, end=330, fill=(150, 190, 230), width=sc(6))
+    arc(sx + 66 - r, sy + 318 - r, sx + 66 + r, sy + 318 + r, 200, 330, fill=(150, 190, 230), width=sc(6))
 # coat belly
 ell(sx - 88, sy + 40, sx + 88, sy + 240, fill=(196, 40, 50))
 rrect(sx - 88, sy + 168, sx + 88, sy + 208, 10, fill=(40, 34, 36))
@@ -196,7 +214,7 @@ ell(sx + 78, sy - 146, sx + 126, sy - 98, fill=(250, 248, 244))
 # pocket watch in hand area / dangling from belt
 line([(sx + 76, sy + 196), (sx + 104, sy + 238)], fill=(212, 160, 52), width=sc(6))
 ell(sx + 84, sy + 234, sx + 128, sy + 278, fill=(250, 246, 230))
-d.ellipse(box(sx + 84, sy + 234, sx + 128, sy + 278), outline=(212, 160, 52), width=sc(8))
+ring(sx + 84, sy + 234, sx + 128, sy + 278, (212, 160, 52), sc(8))
 line([(sx + 106, sy + 256), (sx + 106, sy + 242)], fill=(40, 40, 52), width=sc(5))
 line([(sx + 106, sy + 256), (sx + 118, sy + 262)], fill=(40, 40, 52), width=sc(5))
 
@@ -205,10 +223,13 @@ for _ in range(120):
     x, y, r = random.uniform(0, 1024), random.uniform(0, 1024), random.uniform(2, 5)
     ell(x - r, y - r, x + r, y + r, fill=(255, 255, 255, random.randint(70, 190)))
 
-img = img.resize((1024, 1024), Image.LANCZOS)
 out = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-os.makedirs(out, exist_ok=True)
+try:
+    os.makedirs(out, exist_ok=True)
+except TypeError:  # very old Python without exist_ok
+    if not os.path.isdir(out):
+        os.makedirs(out)
 path = os.path.join(out, "entry.png")
-img.save(path, optimize=True)
+img.save(path)
 os.chmod(path, 0o644)
 print(path)
