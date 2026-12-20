@@ -1,0 +1,7 @@
+# Santa's Reindeer Caught Napping
+
+[![make.fun · u-gemsen-one-image-santa-s-reindeer-caught-napping-on-b6bf37df](https://make.fun/badge/u-gemsen-one-image-santa-s-reindeer-caught-napping-on-b6bf37df.svg)](https://make.fun/bounty/u-gemsen-one-image-santa-s-reindeer-caught-napping-on-b6bf37df?utm_source=github&utm_medium=readme&utm_campaign=u-gemsen-one-image-santa-s-reindeer-caught-napping-on-b6bf37df)
+[![rank](https://make.fun/badge/u-gemsen-one-image-santa-s-reindeer-caught-napping-on-b6bf37df/acakacak099-creator/santareindeer-20261220-repo/rank.svg)](https://make.fun/bounty/u-gemsen-one-image-santa-s-reindeer-caught-napping-on-b6bf37df/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-gemsen-one-image-santa-s-reindeer-caught-napping-on-b6bf37df)
+[![reward](https://make.fun/badge/u-gemsen-one-image-santa-s-reindeer-caught-napping-on-b6bf37df/acakacak099-creator/santareindeer-20261220-repo/reward.svg)](https://make.fun/bounty/u-gemsen-one-image-santa-s-reindeer-caught-napping-on-b6bf37df?utm_source=github&utm_medium=readme&utm_campaign=u-gemsen-one-image-santa-s-reindeer-caught-napping-on-b6bf37df)
+
+A wordless Pillow cartoon: the reindeer sprawled asleep on a pillow under a blanket, nightcap on, antlers tangled in Christmas lights, harness half-on with its bell strap dangling in the snow, tongue out, Zzz floating up — while Santa stands in the loaded sleigh, hands on hips, pocket watch out, tapping his boot. An alarm clock rings ignored beside the pillow, next to a spilled mug of cocoa.
