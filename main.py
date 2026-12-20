@@ -1,7 +1,7 @@
 import os, math, random
 from PIL import Image, ImageDraw
 
-S = 2
+S = 1
 W = H = 1024 * S
 img = Image.new("RGB", (W, H), (18, 28, 66))
 d = ImageDraw.Draw(img, "RGBA")
